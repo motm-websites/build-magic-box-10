@@ -1,0 +1,10 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { getEarnings, getJob, getJobs, getMachines } from "@/lib/api/imn";
+export const jobsQueryOptions = queryOptions({ queryKey:["jobs"], queryFn:getJobs });
+export const machinesQueryOptions = queryOptions({ queryKey:["machines"], queryFn:getMachines });
+export const earningsQueryOptions = queryOptions({ queryKey:["earnings"], queryFn:getEarnings });
+export const jobQueryOptions = (id:string) => queryOptions({ queryKey:["jobs",id], queryFn:()=>getJob(id) });
+export const useJobs = () => useSuspenseQuery(jobsQueryOptions);
+export const useMachines = () => useSuspenseQuery(machinesQueryOptions);
+export const useEarnings = () => useSuspenseQuery(earningsQueryOptions);
+export const useJob = (id:string) => useSuspenseQuery(jobQueryOptions(id));
