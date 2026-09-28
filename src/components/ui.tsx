@@ -1,0 +1,30 @@
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, BriefcaseBusiness, CircleUserRound, Factory, Home, IndianRupee, Map, Plus, Power, Wrench } from "lucide-react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { Job, Urgency } from "@/types";
+
+export function Screen({ children, className="" }:{children:ReactNode; className?:string}){return <main className={`app-screen ${className}`}>{children}</main>}
+export function GlassCard({ children, className="" }:{children:ReactNode; className?:string}){return <div className={`glass-card ${className}`}>{children}</div>}
+export function Button({ variant="primary", className="", ...props }:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:"primary"|"ghost"|"icon"}){return <button {...props} className={`btn btn-${variant} ${className}`} />}
+export function Logo(){return <div className="brand"><span className="brand-mark"><Wrench size={21}/></span><strong>IMN</strong><span>Industrial<br/>Maintenance Network</span></div>}
+export function StatusChip({level}:{level:Urgency}){return <span className={`status-chip status-${level}`}>{level==="medium"?"Med":level[0].toUpperCase()+level.slice(1)}</span>}
+export function JobStatusPill({children}:{children:ReactNode}){return <span className="job-pill"><i />{children}</span>}
+export function ProgressRing({value=3,total=5}:{value?:number;total?:number}){const pct=value/total*100; return <div className="progress-ring" style={{"--progress":`${pct*3.6}deg`} as React.CSSProperties}><div><strong>{value}/{total}</strong><span>jobs</span></div></div>}
+export function StatTile({label,value}:{label:string;value:string}){return <div className="stat"><span>{label}</span><strong>{value}</strong></div>}
+export function Scene({kind="factory",compact=false}:{kind?:Job["scene"];compact?:boolean}){
+ const content = kind==="gauge" ? <><path d="M0 76h160v44H0z" fill="var(--scene-floor)"/><path d="M32 16v87h28V16" stroke="var(--scene-pipe)" strokeWidth="14"/><circle cx="108" cy="54" r="33" fill="var(--accent)" stroke="var(--scene-line)" strokeWidth="7"/><path d="M108 54l22-15" stroke="var(--alarm)" strokeWidth="4"/><circle cx="108" cy="54" r="5" fill="var(--background)"/></> : kind==="conveyor" ? <><circle cx="127" cy="28" r="15" fill="var(--accent)"/><path d="M10 92h140M30 92V58h72v34M42 58V39M55 58V30M68 58V46" stroke="var(--scene-line)" strokeWidth="7"/><path d="M36 74h54" stroke="var(--accent)" strokeWidth="5" strokeDasharray="5 5"/></> : kind==="turbine" ? <><circle cx="28" cy="70" r="12" fill="var(--accent)"/><path d="M28 70l29-35M57 35v62M57 35l-31 3M57 35l20 26M114 47v50M114 47L92 58M114 47l20-18M114 47l21 17" stroke="var(--scene-line)" strokeWidth="3"/></> : <><circle cx="126" cy="29" r="18" fill="var(--accent)"/><path d="M0 98V62h32v36M39 98V55l25-17v17l25-17v60M95 98V68h24v30M124 98V50h36v48" fill="var(--scene-factory)"/><path d="M50 72h30M50 84h30" stroke="var(--accent)" strokeWidth="5" strokeDasharray="7 5"/></>;
+ return <div className={`scene ${compact?"scene-compact":""}`}><svg viewBox="0 0 160 110" role="img" aria-label={`${kind} industrial scene`}>{content}</svg></div>
+}
+export function JobCard({job,onClick}:{job:Job;onClick?:()=>void}){return <button className="job-card" onClick={onClick}><Scene kind={job.scene} compact/><span className="job-copy"><strong>{job.title}</strong><span>{job.description}</span><small>{job.location} · <b>{job.time}</b></small></span><StatusChip level={job.urgency}/></button>}
+export function AlarmBanner({text,onClick}:{text:string;onClick?:()=>void}){return <button className="alarm-banner" onClick={onClick}><i/><strong>New job</strong><span>{text}</span><ArrowRight size={20}/></button>}
+export type Tab = "home"|"jobs"|"action"|"earnings"|"profile"|"machines";
+export function TabBar({role,active,onTab}:{role:"factory"|"technician";active:Tab;onTab:(tab:Tab)=>void}){
+ const tech=[{id:"home",label:"Home",icon:Home},{id:"jobs",label:"Jobs",icon:BriefcaseBusiness},{id:"action",label:"",icon:Power},{id:"earnings",label:"Earnings",icon:IndianRupee},{id:"profile",label:"Profile",icon:CircleUserRound}] as const;
+ const fac=[{id:"home",label:"Home",icon:Home},{id:"machines",label:"Machines",icon:Factory},{id:"action",label:"",icon:Plus},{id:"jobs",label:"Jobs",icon:BriefcaseBusiness},{id:"profile",label:"Profile",icon:CircleUserRound}] as const;
+ const tabs=role==="technician"?tech:fac;
+ return <nav className="tabbar" aria-label="Primary">{tabs.map(({id,label,icon:Icon})=><button key={id} aria-label={id==="action"?(role==="technician"?"Toggle availability":"Report issue"):label} className={id==="action"?"tab-action":active===id?"active":""} onClick={()=>onTab(id)}><Icon size={id==="action"?27:22}/>{label&&<span>{label}</span>}</button>)}</nav>
+}
+export function ScreenHeader({title,subtitle,onBack,action}:{title:string;subtitle?:string;onBack?:()=>void;action?:ReactNode}){return <header className="screen-header">{onBack&&<Button variant="icon" aria-label="Go back" onClick={onBack}>‹</Button>}<div><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div>{action}</header>}
+export function Timeline({current=2,labels=["Accepted","En route","On site","Fixed"]}:{current?:number;labels?:string[]}){return <div className="timeline">{labels.map((label,i)=><div className={i<current?"done":i===current?"current":""} key={label}><i>{i<current?"✓":""}</i><strong>{label}</strong><span>{i<current?["08:02","08:40","09:12"][i]:i===current?"Now":"ETA 10:15"}</span></div>)}</div>}
+export function SlideToConfirm({label,onComplete}:{label:string;onComplete:()=>void}){const reduce=useReducedMotion(); return <div className="slide-control"><motion.button aria-label={label} drag="x" dragConstraints={{left:0,right:260}} dragElastic={0.05} onDragEnd={(_,info)=>{if(info.offset.x>180)onComplete()}} animate={reduce?{}:{x:[0,9,0]}} transition={{duration:1.4,repeat:Infinity,repeatDelay:2}}><ArrowRight/></motion.button><strong>{label}</strong></div>}
+export function EmptyState({title,body}:{title:string;body:string}){return <div className="empty"><Map/><strong>{title}</strong><p>{body}</p></div>}
