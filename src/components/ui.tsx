@@ -7,7 +7,7 @@ export function Screen({ children, className="" }:{children:ReactNode; className
 export function GlassCard({ children, className="" }:{children:ReactNode; className?:string}){return <div className={`glass-card ${className}`}>{children}</div>}
 export function Button({ variant="primary", className="", ...props }:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:"primary"|"ghost"|"icon"}){return <button {...props} className={`btn btn-${variant} ${className}`} />}
 export function Logo(){return <div className="brand"><span className="brand-mark"><Wrench size={21}/></span><strong>IMN</strong><span>Industrial<br/>Maintenance Network</span></div>}
-export function StatusChip({level}:{level:Urgency}){return <span className={`status-chip status-${level}`}>{level==="medium"?"Med":level[0].toUpperCase()+level.slice(1)}</span>}
+export function StatusChip({level}:{level:Urgency}){const labels:Record<Urgency,string>={low:"Low",medium:"Med",high:"High"};return <span className={`status-chip status-${level}`}>{labels[level]}</span>}
 export function JobStatusPill({children}:{children:ReactNode}){return <span className="job-pill"><i />{children}</span>}
 export function ProgressRing({value=3,total=5}:{value?:number;total?:number}){const pct=value/total*100; return <div className="progress-ring" style={{"--progress":`${pct*3.6}deg`} as React.CSSProperties}><div><strong>{value}/{total}</strong><span>jobs</span></div></div>}
 export function StatTile({label,value}:{label:string;value:string}){return <div className="stat"><span>{label}</span><strong>{value}</strong></div>}

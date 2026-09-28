@@ -14,7 +14,7 @@ const machines: Machine[] = [
   { id:"m-5", factory_id:"fac-1", name:"CNC Mill VMC-08", type:"CNC mill", brand:"Jyoti CNC", lastRepair:"17 Sep", jobsCount:5 }
 ];
 export async function getJobs(){ await wait(); return jobs; }
-export async function getJob(id: string){ await wait(); return jobs.find((job)=>job.id===id) ?? jobs[0]; }
+export async function getJob(id: string): Promise<Job>{ await wait(); const job=jobs.find((item)=>item.id===id) ?? jobs.at(0); if(!job) throw new Error("Job not found"); return job; }
 export async function getMachines(){ await wait(); return machines; }
 export async function getEarnings(){ await wait(); return { total: 28450, weeks:[5200,7100,6800,9350], completed: jobs.filter(j=>j.status==="done") }; }
 export async function submitMock<T>(value:T){ await wait(500); return value; }
