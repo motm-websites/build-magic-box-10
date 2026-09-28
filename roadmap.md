@@ -4,4 +4,4 @@
 - [x] Technician screens and interactions
 - [x] Factory screens and interactions
 - [x] Installability, metadata, and icons
-- [ ] Browser validation at mobile and desktop widths
+- [x] Browser validation at mobile and desktop widths
