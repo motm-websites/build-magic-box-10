@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, BadgeCheck, BellRing, Camera, Check, ChevronRight, CircleHelp, Clock3, FileBadge, LocateFixed, LogOut, MapPin, MessageCircle, Phone, Plus, Search, ShieldCheck, Star, Upload, UserRoundCheck, Wrench } from "lucide-react";
 import { AlarmBanner, Button, EmptyState, GlassCard, JobCard, JobStatusPill, Logo, ProgressRing, Scene, Screen, ScreenHeader, SlideToConfirm, StatTile, StatusChip, TabBar, Timeline, type Tab } from "@/components/ui";
 import { en } from "@/i18n/en";
@@ -33,11 +33,16 @@ function IMNApp(){
   const search=Route.useSearch();
   const navigate=useNavigate({from:"/"});
   const [toast,setToast]=useState("");
+  const [showLaunch,setShowLaunch]=useState(true);
+  const reduceMotion=useReducedMotion();
+  useEffect(()=>{const timer=window.setTimeout(()=>setShowLaunch(false),reduceMotion?120:1750);return()=>window.clearTimeout(timer)},[reduceMotion]);
   const go=(screen:ScreenName,role=search.role)=>navigate({search:{screen,role}});
   const notify=(message:string)=>{setToast(message); window.setTimeout(()=>setToast(""),2200)};
   const content= search.screen==="welcome"?<Welcome go={go}/>:search.screen==="phone"?<PhoneLogin go={go}/>:search.screen==="otp"?<Otp go={go}/>:search.screen==="role"?<RoleChoice go={go}/>:search.screen==="setup"?<ProfileSetup role={search.role} go={go}/>:search.screen==="pending"?<Pending go={go}/>:search.role==="technician"?<TechnicianApp screen={search.screen} go={go} notify={notify}/>:<FactoryApp screen={search.screen} go={go} notify={notify}/>;
-  return <div className="app-frame"><div className="ambient ambient-one"/><div className="ambient ambient-two"/>{content}<button className="dev-switch" onClick={()=>go("home",search.role==="factory"?"technician":"factory")} aria-label="Switch mock role">DEV · {search.role==="factory"?"TECH":"FACTORY"}</button>{toast&&<div className="toast" role="status"><Check size={17}/>{toast}</div>}</div>
+  return <div className="app-frame"><div className="ambient ambient-one"/><div className="ambient ambient-two"/><AnimatePresence mode="wait" initial={false}><motion.div className="screen-transition" key={`${search.role}-${search.screen}`} initial={reduceMotion?false:{opacity:0,y:12,scale:.992}} animate={{opacity:1,y:0,scale:1}} exit={reduceMotion?{opacity:1}:{opacity:0,y:-7,scale:.996}} transition={{duration:reduceMotion?0:.3,ease:[.22,1,.36,1]}}>{content}</motion.div></AnimatePresence><button className="dev-switch" onClick={()=>go("home",search.role==="factory"?"technician":"factory")} aria-label="Switch mock role">DEV · {search.role==="factory"?"TECH":"FACTORY"}</button><AnimatePresence>{toast&&<motion.div className="toast" role="status" initial={{opacity:0,y:12,scale:.96}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:8,scale:.98}}><Check size={17}/>{toast}</motion.div>}</AnimatePresence><AnimatePresence>{showLaunch&&<LaunchScreen reduceMotion={Boolean(reduceMotion)}/>}</AnimatePresence></div>
 }
+
+function LaunchScreen({reduceMotion}:{reduceMotion:boolean}){return <motion.div className="launch-screen" initial={{opacity:1}} exit={{opacity:0,scale:1.025}} transition={{duration:reduceMotion?0:.48,ease:[.4,0,.2,1]}} aria-label="IMN is starting"><motion.div className="launch-glow" initial={{opacity:0,scale:.65}} animate={{opacity:[0,.8,.35],scale:[.65,1.08,1]}} transition={{duration:reduceMotion?0:1.25,ease:[.22,1,.36,1]}}/><motion.div className="launch-brand" initial={reduceMotion?false:{opacity:0,y:20,scale:.9,filter:"blur(10px)"}} animate={{opacity:1,y:0,scale:1,filter:"blur(0px)"}} transition={{duration:reduceMotion?0:.9,ease:[.22,1,.36,1]}}><span className="launch-mark"><Wrench/></span><strong>IMN</strong><motion.i initial={{scaleX:0}} animate={{scaleX:1}} transition={{delay:reduceMotion?0:.45,duration:reduceMotion?0:.6,ease:[.22,1,.36,1]}}/></motion.div><motion.p initial={reduceMotion?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{delay:reduceMotion?0:.62,duration:reduceMotion?0:.55}}>Industrial Maintenance Network</motion.p><motion.div className="launch-status" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:reduceMotion?0:.85}}><span/><span/><span/></motion.div></motion.div>}
 
 const rise={initial:{opacity:0,y:16},animate:{opacity:1,y:0},transition:{duration:.36}};
 function Welcome({go}:{go:(s:ScreenName)=>void}){return <Screen className="welcome"><motion.div className="welcome-art" initial={{scale:1.03}} animate={{scale:1.08,x:4}} transition={{duration:8,repeat:Infinity,repeatType:"reverse"}}><Scene/></motion.div><motion.div className="welcome-content" {...rise}><Logo/><h1>{en.welcomeTitle}</h1><p>{en.welcomeBody}</p><div className="pager"><i/><i/><i/></div><Button onClick={()=>go("phone")}><Phone size={20}/>{en.continuePhone}</Button><Button variant="ghost" onClick={()=>go("phone")}>{en.createAccount}</Button><small><ShieldCheck size={16}/> Verified technicians across Pune’s industrial clusters</small></motion.div></Screen>}
