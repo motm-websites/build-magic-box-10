@@ -5,3 +5,4 @@
 - [x] Factory screens and interactions
 - [x] Installability, metadata, and icons
 - [x] Browser validation at mobile and desktop widths
+- [x] Add animated IMN launch reveal and smooth screen transitions
